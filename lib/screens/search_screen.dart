@@ -28,7 +28,7 @@ class SearchScreen extends StatelessWidget {
           _SearchFilters(appState: appState),
           SectionHeader(
             title: 'Resultados',
-            subtitle: '${results.length} propiedades según tus filtros.',
+            subtitle: '${results.length} propiedades segÃºn tus filtros.',
           ),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -80,7 +80,7 @@ class _SearchFilters extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Venta, alquiler, asesoría bancaria y respaldo legal en un solo flujo.',
+            'Venta, alquiler, asesorÃ­a bancaria y respaldo legal en un solo flujo.',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.78)),
           ),
           const SizedBox(height: 16),
@@ -127,7 +127,7 @@ class _SearchFilters extends StatelessWidget {
               'Todas',
               'Alajuela',
               'Heredia',
-              'San José',
+              'San JosÃ©',
               'Cartago',
               'Guanacaste',
             ],
@@ -167,13 +167,9 @@ class _SearchFilters extends StatelessWidget {
                 onChanged: appState.updateMinBedrooms,
               ),
               _StepperChip(
-                label: 'Baños',
+                label: 'BaÃ±os',
                 value: appState.minBathrooms,
                 onChanged: appState.updateMinBathrooms,
-              ),
-              _AreaChip(
-                value: appState.minArea,
-                onChanged: appState.updateMinArea,
               ),
               FilterChip(
                 label: const Text('Lotes solamente'),
@@ -182,6 +178,8 @@ class _SearchFilters extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          _FeatureFilters(appState: appState),
         ],
       ),
     );
@@ -189,7 +187,7 @@ class _SearchFilters extends StatelessWidget {
 
   String _rangeLabel(RangeValuesInt range) {
     String compact(int value) =>
-        value == 0 ? '₡0' : '₡${(value / 1000000).round()}M';
+        value == 0 ? 'â‚¡0' : 'â‚¡${(value / 1000000).round()}M';
     return '${compact(range.start)} - ${compact(range.end)}';
   }
 }
@@ -268,20 +266,57 @@ class _StepperChip extends StatelessWidget {
   }
 }
 
-class _AreaChip extends StatelessWidget {
-  const _AreaChip({required this.value, required this.onChanged});
+class _FeatureFilters extends StatelessWidget {
+  const _FeatureFilters({required this.appState});
 
-  final int value;
-  final ValueChanged<int> onChanged;
+  final AppState appState;
 
   @override
   Widget build(BuildContext context) {
-    const values = [0, 60, 120, 250, 500, 1000];
-    final next = values[(values.indexOf(value) + 1) % values.length];
-    return InputChip(
-      label: Text('Área mínima: ${value == 0 ? 'Todas' : '$value m²'}'),
-      onPressed: () => onChanged(next),
-      avatar: const Icon(Icons.square_foot, size: 18),
+    final rentFeatures = appState.transactionFilter == TransactionType.venta
+        ? const <(String, String)>[]
+        : const [
+            ('pet_friendly', 'Pet Friendly'),
+            ('children', 'Acepta niÃƒÂ±os'),
+            ('furnished', 'Amueblado'),
+            ('water', 'Incluye agua'),
+            ('internet', 'Incluye internet'),
+            ('electricity', 'Incluye electricidad'),
+          ];
+    const commonFeatures = [
+      ('parking', 'Parqueo'),
+      ('security', 'Seguridad 24/7'),
+      ('condominium', 'Condominio'),
+      ('pool', 'Piscina'),
+      ('gym', 'Gimnasio'),
+      ('patio', 'Patio'),
+      ('bbq', 'Rancho BBQ'),
+      ('pet_park', 'Parque para mascotas'),
+    ];
+    final features = [...rentFeatures, ...commonFeatures];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'CaracterÃƒÂ­sticas',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: features
+              .map(
+                (feature) => FilterChip(
+                  label: Text(feature.$2),
+                  selected: appState.selectedFeatureKeys.contains(feature.$1),
+                  onSelected: (_) => appState.toggleFeature(feature.$1),
+                ),
+              )
+              .toList(),
+        ),
+      ],
     );
   }
 }

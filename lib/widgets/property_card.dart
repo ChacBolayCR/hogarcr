@@ -43,7 +43,7 @@ class PropertyCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: 210,
+                    height: 170,
                     width: double.infinity,
                     child: _Image(property),
                   ),
@@ -65,15 +65,18 @@ class _Image extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.network(
-          property.images.first,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            color: AppTheme.deepBlue,
-            child: const Icon(
-              Icons.home_work_rounded,
-              color: Colors.white,
-              size: 48,
+        Hero(
+          tag: 'property-image-${property.id}',
+          child: Image.network(
+            property.images.first,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              color: AppTheme.deepBlue,
+              child: const Icon(
+                Icons.home_work_rounded,
+                color: Colors.white,
+                size: 48,
+              ),
             ),
           ),
         ),
@@ -179,11 +182,38 @@ class _Body extends StatelessWidget {
           icon: Icons.square_foot,
           value: '${property.areaConstruction ?? property.areaLot} m²',
         ),
-        _Spec(
-          icon: Icons.local_parking_outlined,
-          value: '${property.parkingSpaces ?? 0} parq.',
-        ),
+        if (property.hasParking && property.parkingSpaces > 0)
+          _Spec(
+            icon: Icons.local_parking_outlined,
+            value: property.parkingLabel,
+          ),
         _Spec(icon: Icons.storefront_outlined, value: 'Comercial'),
+      ];
+    }
+    if (property.isForRent) {
+      return [
+        if (property.petFriendly)
+          _Spec(
+            icon: Icons.pets_outlined,
+            value: property.acceptedPets.isEmpty
+                ? 'Pet Friendly'
+                : property.acceptedPets.take(2).join(', '),
+          ),
+        _Spec(
+          icon: Icons.child_care_outlined,
+          value: property.acceptsChildren ? 'NiÃ±os: sÃ­' : 'Sin niÃ±os',
+        ),
+        if (property.hasParking && property.parkingSpaces > 0)
+          _Spec(
+            icon: Icons.directions_car_outlined,
+            value: property.parkingLabel,
+          ),
+        if (property.furnished)
+          const _Spec(icon: Icons.chair_outlined, value: 'Amueblado'),
+        if (property.includesWater ||
+            property.includesInternet ||
+            property.includesElectricity)
+          const _Spec(icon: Icons.water_drop_outlined, value: 'Servicios'),
       ];
     }
     return [

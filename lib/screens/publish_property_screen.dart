@@ -32,7 +32,15 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
   TransactionType _transactionType = TransactionType.venta;
   PropertyType _propertyType = PropertyType.casa;
   Currency _currency = Currency.crc;
+  ParkingType _parkingType = ParkingType.exterior;
   String _province = 'Alajuela';
+  bool _acceptsPets = false;
+  bool _acceptsChildren = true;
+  bool _furnished = false;
+  bool _includesWater = false;
+  bool _includesInternet = false;
+  bool _includesElectricity = false;
+  final Set<String> _acceptedPets = {};
   final Set<String> _selectedPhotos = {
     'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80',
   };
@@ -234,6 +242,92 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
                 label: 'Tipo de comercio permitido',
               ),
             ],
+            if (!isLand)
+              _Dropdown<ParkingType>(
+                label: 'Tipo de parqueo',
+                value: _parkingType,
+                values: ParkingType.values,
+                labelFor: (value) => value.label,
+                onChanged: (value) => setState(() => _parkingType = value),
+              ),
+            const Text(
+              'Condiciones de uso',
+              style: TextStyle(fontWeight: FontWeight.w900),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Acepta niÃ±os'),
+              value: _acceptsChildren,
+              onChanged: (value) => setState(() => _acceptsChildren = value),
+            ),
+            if (_transactionType == TransactionType.alquiler) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Acepta mascotas'),
+                value: _acceptsPets,
+                onChanged: (value) => setState(() {
+                  _acceptsPets = value;
+                  if (!value) _acceptedPets.clear();
+                }),
+              ),
+              if (_acceptsPets)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children:
+                      const [
+                            'Perros pequeÃ±os',
+                            'Perros grandes',
+                            'Gatos',
+                            'Otras mascotas',
+                          ]
+                          .map(
+                            (pet) => FilterChip(
+                              label: Text(pet),
+                              selected: _acceptedPets.contains(pet),
+                              onSelected: (_) => setState(() {
+                                if (_acceptedPets.contains(pet)) {
+                                  _acceptedPets.remove(pet);
+                                } else {
+                                  _acceptedPets.add(pet);
+                                }
+                              }),
+                            ),
+                          )
+                          .toList(),
+                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Amueblado'),
+                value: _furnished,
+                onChanged: (value) => setState(() => _furnished = value),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilterChip(
+                    label: const Text('Incluye agua'),
+                    selected: _includesWater,
+                    onSelected: (value) =>
+                        setState(() => _includesWater = value),
+                  ),
+                  FilterChip(
+                    label: const Text('Incluye internet'),
+                    selected: _includesInternet,
+                    onSelected: (value) =>
+                        setState(() => _includesInternet = value),
+                  ),
+                  FilterChip(
+                    label: const Text('Incluye electricidad'),
+                    selected: _includesElectricity,
+                    onSelected: (value) =>
+                        setState(() => _includesElectricity = value),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             _TextInput(
               controller: _description,
               label: 'Descripción',
@@ -307,6 +401,7 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
         _propertyType == PropertyType.lote ||
         _propertyType == PropertyType.finca;
     final isLocal = _propertyType == PropertyType.local;
+    final parkingSpaces = isLand ? 0 : int.tryParse(_parking.text.trim()) ?? 0;
     final property = Property(
       id: 'local-${DateTime.now().millisecondsSinceEpoch}',
       title: _title.text.trim(),
@@ -322,7 +417,9 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
           : int.tryParse(_areaConstruction.text.trim()) ?? 0,
       bedrooms: isLand || isLocal ? null : int.tryParse(_bedrooms.text.trim()),
       bathrooms: isLand ? null : int.tryParse(_bathrooms.text.trim()),
-      parkingSpaces: isLand ? null : int.tryParse(_parking.text.trim()),
+      hasParking: parkingSpaces > 0,
+      parkingSpaces: parkingSpaces,
+      parkingType: _parkingType,
       isFeatured: true,
       images: _selectedPhotos.toList(),
       description: _description.text.trim(),
@@ -338,6 +435,21 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
           : const [],
       frontageMeters: isLand ? int.tryParse(_frontage.text.trim()) : null,
       allowedCommerce: isLocal ? _allowedCommerce.text.trim() : null,
+      petFriendly: _transactionType == TransactionType.alquiler && _acceptsPets,
+      acceptedPets: _transactionType == TransactionType.alquiler
+          ? _acceptedPets.toList()
+          : const [],
+      acceptsChildren: _acceptsChildren,
+      furnished: _transactionType == TransactionType.alquiler && _furnished,
+      includesWater:
+          _transactionType == TransactionType.alquiler && _includesWater,
+      includesInternet:
+          _transactionType == TransactionType.alquiler && _includesInternet,
+      includesElectricity:
+          _transactionType == TransactionType.alquiler && _includesElectricity,
+      smartSummary: _transactionType == TransactionType.alquiler
+          ? 'OpciÃ³n de alquiler con condiciones claras para mascotas, niÃ±os y parqueo segÃºn la publicaciÃ³n.'
+          : 'OpciÃ³n de compra con financiamiento mock y revisiÃ³n legal disponible para avanzar con seguridad.',
     );
 
     context.read<AppState>().addProperty(property);

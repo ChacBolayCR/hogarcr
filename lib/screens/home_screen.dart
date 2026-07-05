@@ -308,7 +308,7 @@ class _PropertyCarousel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 528,
+            height: 548,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: properties.length,

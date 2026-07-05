@@ -71,6 +71,15 @@ class _PropertyDetailScreenState extends State<PropertyDetailScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
+                  property.smartSummary,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Colors.black.withValues(alpha: 0.68),
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
                   property.title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w900,
@@ -95,6 +104,8 @@ class _PropertyDetailScreenState extends State<PropertyDetailScreen> {
                 ),
                 const SizedBox(height: 22),
                 _SpecGrid(property: property),
+                const SizedBox(height: 18),
+                _CharacteristicChips(property: property),
                 const SizedBox(height: 18),
                 if (property.isForRent) _RentEstimate(property: property),
                 if (property.isLotOnly) _LotInfo(property: property),
@@ -157,9 +168,8 @@ class _ImageCarousel extends StatelessWidget {
             controller: controller,
             onPageChanged: onChanged,
             itemCount: property.images.length,
-            itemBuilder: (_, index) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Image.network(
+            itemBuilder: (_, index) {
+              final image = Image.network(
                 property.images[index],
                 key: ValueKey(property.images[index]),
                 fit: BoxFit.cover,
@@ -171,8 +181,14 @@ class _ImageCarousel extends StatelessWidget {
                     size: 58,
                   ),
                 ),
-              ),
-            ),
+              );
+              return AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: index == 0
+                    ? Hero(tag: 'property-image-${property.id}', child: image)
+                    : image,
+              );
+            },
           ),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -353,8 +369,8 @@ class _SpecGrid extends StatelessWidget {
         (Icons.bed_outlined, 'Habitaciones', '${property.bedrooms}'),
       if (property.bathrooms != null)
         (Icons.bathtub_outlined, 'Baños', '${property.bathrooms}'),
-      if (property.parkingSpaces != null)
-        (Icons.garage_outlined, 'Parqueos', '${property.parkingSpaces}'),
+      if (property.hasParking && property.parkingSpaces > 0)
+        (Icons.garage_outlined, 'Parqueos', property.parkingLabel),
     ];
     return GridView.builder(
       shrinkWrap: true,
@@ -398,6 +414,45 @@ class _SpecGrid extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CharacteristicChips extends StatelessWidget {
+  const _CharacteristicChips({required this.property});
+
+  final Property property;
+
+  @override
+  Widget build(BuildContext context) {
+    if (property.characteristicLabels.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'CaracterÃ­sticas',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: property.characteristicLabels
+              .map(
+                (label) => Chip(
+                  label: Text(label),
+                  backgroundColor: AppTheme.deepBlue.withValues(alpha: 0.08),
+                  side: BorderSide(
+                    color: AppTheme.deepBlue.withValues(alpha: 0.14),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
     );
   }
 }

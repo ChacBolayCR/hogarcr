@@ -26,8 +26,8 @@ class AppState extends ChangeNotifier {
   RangeValuesInt priceRange = const RangeValuesInt(0, 250000000);
   int minBedrooms = 0;
   int minBathrooms = 0;
-  int minArea = 0;
   bool lotsOnly = false;
+  final Set<String> selectedFeatureKeys = {};
   UserRole currentUserRole = AppConfig.mockUserRole;
 
   List<Property> get properties => List.unmodifiable(_properties);
@@ -90,12 +90,10 @@ class AppState extends ChangeNotifier {
           property.price <= priceRange.end;
       final matchesBedrooms = (property.bedrooms ?? 0) >= minBedrooms;
       final matchesBathrooms = (property.bathrooms ?? 0) >= minBathrooms;
-      final comparableArea =
-          property.areaConstruction == null || property.areaConstruction == 0
-          ? property.areaLot
-          : property.areaConstruction!;
-      final matchesArea = comparableArea >= minArea;
       final matchesLotsOnly = !lotsOnly || property.isLotOnly;
+      final matchesFeatures = selectedFeatureKeys.every(
+        property.featureKeys.contains,
+      );
 
       return matchesSearch &&
           matchesTransaction &&
@@ -104,8 +102,8 @@ class AppState extends ChangeNotifier {
           matchesPrice &&
           matchesBedrooms &&
           matchesBathrooms &&
-          matchesArea &&
-          matchesLotsOnly;
+          matchesLotsOnly &&
+          matchesFeatures;
     }).toList();
   }
 
@@ -146,11 +144,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateMinArea(int value) {
-    minArea = value;
-    notifyListeners();
-  }
-
   void updateLotsOnly(bool value) {
     lotsOnly = value;
     if (value) propertyTypeFilter = null;
@@ -167,6 +160,16 @@ class AppState extends ChangeNotifier {
     transactionFilter = transaction;
     lotsOnly =
         propertyType == PropertyType.lote || propertyType == PropertyType.finca;
+    selectedFeatureKeys.clear();
+    notifyListeners();
+  }
+
+  void toggleFeature(String key) {
+    if (selectedFeatureKeys.contains(key)) {
+      selectedFeatureKeys.remove(key);
+    } else {
+      selectedFeatureKeys.add(key);
+    }
     notifyListeners();
   }
 
