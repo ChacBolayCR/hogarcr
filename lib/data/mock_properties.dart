@@ -103,7 +103,7 @@ final mockProperties = <Property>[
         'Apartamento moderno con amenidades, seguridad y acceso rápido a zonas francas. Perfecto para profesionales que desean una mudanza ágil y asesorada.',
     badges: ['En alquiler', 'Asesor recomendado'],
     petFriendly: true,
-    acceptedPets: ['Perros pequeÃ±os', 'Gatos'],
+    acceptedPets: ['Perros pequeños', 'Gatos'],
     acceptsChildren: true,
     furnished: true,
     includesWater: true,
@@ -114,7 +114,7 @@ final mockProperties = <Property>[
     gym: true,
     petPark: true,
     smartSummary:
-        'Excelente para profesionales o parejas con una mascota pequeÃ±a. Incluye agua, internet, parqueo para dos vehÃ­culos y seguridad 24/7.',
+        'Excelente para profesionales o parejas con una mascota pequeña. Incluye agua, internet, parqueo para dos vehículos y seguridad 24/7.',
   ),
   Property(
     id: 'cm-003',
@@ -198,13 +198,13 @@ final mockProperties = <Property>[
         'Casa funcional con terraza, bodega y acceso a servicios. Recomendada para familias que necesitan escuelas, comercio y transporte cerca.',
     badges: ['Casa en alquiler', 'Ideal familia'],
     petFriendly: true,
-    acceptedPets: ['Perros pequeÃ±os', 'Perros grandes'],
+    acceptedPets: ['Perros pequeños', 'Perros grandes'],
     acceptsChildren: true,
     includesWater: true,
     security24: true,
     patio: true,
     smartSummary:
-        'Excelente opciÃ³n para una familia con niÃ±os y mascota. Cuenta con patio, parqueo para dos vehÃ­culos y servicios urbanos cerca.',
+        'Excelente opción para una familia con niños y mascota. Cuenta con patio, parqueo para dos vehículos y servicios urbanos cerca.',
   ),
   Property(
     id: 'cm-007',
@@ -272,7 +272,7 @@ final mockProperties = <Property>[
     acceptsChildren: false,
     security24: true,
     smartSummary:
-        'Local ideal para servicios profesionales con alta exposiciÃ³n, parqueo para clientes y seguridad 24/7.',
+        'Local ideal para servicios profesionales con alta exposición, parqueo para clientes y seguridad 24/7.',
     allowedCommerce:
         'Clínica, showroom, oficina de servicios o tienda especializada',
   ),
@@ -304,7 +304,7 @@ final mockProperties = <Property>[
     includesElectricity: true,
     security24: true,
     smartSummary:
-        'OpciÃ³n compacta y amueblada para una persona o pareja, con servicios incluidos, parqueo y acceso rÃ¡pido al aeropuerto.',
+        'Opción compacta y amueblada para una persona o pareja, con servicios incluidos, parqueo y acceso rápido al aeropuerto.',
   ),
   Property(
     id: 'cm-011',

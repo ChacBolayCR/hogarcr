@@ -155,6 +155,27 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  String get activeMarketplaceLabel {
+    if (lotsOnly) return 'Lotes';
+    if (propertyTypeFilter == PropertyType.local) return 'Comerciales';
+    if (transactionFilter == TransactionType.venta) return 'Venta';
+    if (transactionFilter == TransactionType.alquiler) return 'Alquiler';
+    return 'Todo';
+  }
+
+  void clearMarketplaceFilters() {
+    search = '';
+    transactionFilter = null;
+    propertyTypeFilter = null;
+    province = 'Todas';
+    priceRange = const RangeValuesInt(0, 250000000);
+    minBedrooms = 0;
+    minBathrooms = 0;
+    lotsOnly = false;
+    selectedFeatureKeys.clear();
+    notifyListeners();
+  }
+
   void applyCategory(PropertyType? propertyType, TransactionType? transaction) {
     propertyTypeFilter = propertyType;
     transactionFilter = transaction;

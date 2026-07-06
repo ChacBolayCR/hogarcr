@@ -23,25 +23,29 @@ class SearchScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
         children: [
           _SearchFilters(appState: appState),
           SectionHeader(
             title: 'Resultados',
-            subtitle: '${results.length} propiedades segÃºn tus filtros.',
+            subtitle: '${results.length} propiedades según tus filtros.',
           ),
           LayoutBuilder(
             builder: (context, constraints) {
-              final wide = constraints.maxWidth > 760;
+              final columns = constraints.maxWidth > 980
+                  ? 3
+                  : constraints.maxWidth > 640
+                  ? 2
+                  : 1;
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: results.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: wide ? 2 : 1,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  mainAxisExtent: wide ? 420 : 450,
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: columns > 1 ? 420 : 450,
                 ),
                 itemBuilder: (_, index) =>
                     PropertyCard(property: results[index]),
@@ -62,7 +66,7 @@ class _SearchFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.nightBlue,
         borderRadius: BorderRadius.circular(28),
@@ -72,40 +76,44 @@ class _SearchFilters extends StatelessWidget {
         children: [
           Text(
             'Marketplace inmobiliario con inteligencia comercial',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w900,
               height: 1.12,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
-            'Venta, alquiler, asesorÃ­a bancaria y respaldo legal en un solo flujo.',
+            'Venta, alquiler, asesoría bancaria y respaldo legal en un solo flujo.',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.78)),
           ),
-          const SizedBox(height: 16),
-          TextField(
+          const SizedBox(height: 12),
+          TextFormField(
+            key: ValueKey(appState.search.isEmpty),
+            initialValue: appState.search,
             onChanged: appState.updateSearch,
             decoration: const InputDecoration(
               hintText: 'Buscar por zona, tipo o palabra clave',
               prefixIcon: Icon(Icons.search),
             ),
           ),
-          const SizedBox(height: 14),
-          _FilterRow<TransactionType?>(
-            label: 'Comprar / Alquilar',
-            values: const [
-              null,
-              TransactionType.venta,
-              TransactionType.alquiler,
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Chip(
+                avatar: const Icon(Icons.visibility_outlined, size: 18),
+                label: Text('Mostrando: ${appState.activeMarketplaceLabel}'),
+              ),
+              TextButton.icon(
+                onPressed: appState.clearMarketplaceFilters,
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                label: const Text('Limpiar filtros'),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+              ),
             ],
-            selected: appState.transactionFilter,
-            labelFor: (value) {
-              if (value == TransactionType.venta) return 'Comprar';
-              if (value == TransactionType.alquiler) return 'Alquilar';
-              return 'Todas';
-            },
-            onSelected: appState.updateTransaction,
           ),
           _FilterRow<PropertyType?>(
             label: 'Tipo de propiedad',
@@ -127,7 +135,7 @@ class _SearchFilters extends StatelessWidget {
               'Todas',
               'Alajuela',
               'Heredia',
-              'San JosÃ©',
+              'San José',
               'Cartago',
               'Guanacaste',
             ],
@@ -167,7 +175,7 @@ class _SearchFilters extends StatelessWidget {
                 onChanged: appState.updateMinBedrooms,
               ),
               _StepperChip(
-                label: 'BaÃ±os',
+                label: 'Baños',
                 value: appState.minBathrooms,
                 onChanged: appState.updateMinBathrooms,
               ),
@@ -187,7 +195,7 @@ class _SearchFilters extends StatelessWidget {
 
   String _rangeLabel(RangeValuesInt range) {
     String compact(int value) =>
-        value == 0 ? 'â‚¡0' : 'â‚¡${(value / 1000000).round()}M';
+        value == 0 ? '₡0' : '₡${(value / 1000000).round()}M';
     return '${compact(range.start)} - ${compact(range.end)}';
   }
 }
@@ -221,23 +229,19 @@ class _FilterRow<T> extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: values
-                  .map(
-                    (value) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(labelFor(value)),
-                        selected: selected == value,
-                        onSelected: (_) => onSelected(value),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: values
+                .map(
+                  (value) => ChoiceChip(
+                    label: Text(labelFor(value)),
+                    selected: selected == value,
+                    onSelected: (_) => onSelected(value),
+                  ),
+                )
+                .toList(),
           ),
         ],
       ),
@@ -277,7 +281,7 @@ class _FeatureFilters extends StatelessWidget {
         ? const <(String, String)>[]
         : const [
             ('pet_friendly', 'Pet Friendly'),
-            ('children', 'Acepta niÃƒÂ±os'),
+            ('children', 'Acepta niños'),
             ('furnished', 'Amueblado'),
             ('water', 'Incluye agua'),
             ('internet', 'Incluye internet'),
@@ -299,7 +303,7 @@ class _FeatureFilters extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'CaracterÃƒÂ­sticas',
+          'Características',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),

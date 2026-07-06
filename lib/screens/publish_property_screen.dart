@@ -256,7 +256,7 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Acepta niÃ±os'),
+              title: const Text('Acepta niños'),
               value: _acceptsChildren,
               onChanged: (value) => setState(() => _acceptsChildren = value),
             ),
@@ -276,7 +276,7 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
                   runSpacing: 8,
                   children:
                       const [
-                            'Perros pequeÃ±os',
+                            'Perros pequeños',
                             'Perros grandes',
                             'Gatos',
                             'Otras mascotas',
@@ -448,8 +448,8 @@ class _PublishPropertyScreenState extends State<PublishPropertyScreen> {
       includesElectricity:
           _transactionType == TransactionType.alquiler && _includesElectricity,
       smartSummary: _transactionType == TransactionType.alquiler
-          ? 'OpciÃ³n de alquiler con condiciones claras para mascotas, niÃ±os y parqueo segÃºn la publicaciÃ³n.'
-          : 'OpciÃ³n de compra con financiamiento mock y revisiÃ³n legal disponible para avanzar con seguridad.',
+          ? 'Opción de alquiler con condiciones claras para mascotas, niños y parqueo según la publicación.'
+          : 'Opción de compra con financiamiento mock y revisión legal disponible para avanzar con seguridad.',
     );
 
     context.read<AppState>().addProperty(property);

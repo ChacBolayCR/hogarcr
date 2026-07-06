@@ -201,7 +201,7 @@ class _Body extends StatelessWidget {
           ),
         _Spec(
           icon: Icons.child_care_outlined,
-          value: property.acceptsChildren ? 'NiÃ±os: sÃ­' : 'Sin niÃ±os',
+          value: property.acceptsChildren ? 'Niños: sí' : 'Sin niños',
         ),
         if (property.hasParking && property.parkingSpaces > 0)
           _Spec(
